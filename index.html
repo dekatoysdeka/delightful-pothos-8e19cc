@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Ceklis Order Barang Otomatis</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --success: #16a34a;
+      --warning: #ea580c;
+      --danger: #dc2626;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 80px; }
+
+    /* Login Overlay */
+    #loginScreen {
+      position: fixed;
+      inset: 0;
+      background: var(--primary);
+      z-index: 300;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .login-box {
+      background: #fff;
+      padding: 28px 22px;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 360px;
+      text-align: center;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    }
+    .login-box h2 { margin-bottom: 6px; font-size: 1.3rem; }
+    .login-box p { color: var(--muted); font-size: 0.85rem; margin-bottom: 18px; }
+    .pin-input {
+      text-align: center;
+      font-size: 1.4rem;
+      letter-spacing: 6px;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 12px 14px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    header h1 { font-size: 1.05rem; font-weight: 700; }
+    .user-pill { font-size: 0.75rem; opacity: 0.9; display: block; font-weight: 400; }
+    .header-btns { display: flex; gap: 6px; }
+    .btn-hdr {
+      background: rgba(255,255,255,0.2);
+      border: none;
+      color: #fff;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .tabs {
+      display: flex;
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 56px;
+      z-index: 40;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 11px 4px;
+      border: none;
+      background: none;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+    }
+    .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
+
+    .container { max-width: 680px; margin: 0 auto; padding: 14px; }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    .filter-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+    select, input, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      background: #fff;
+      color: var(--text);
+    }
+    select:focus, input:focus, textarea:focus { outline: 2px solid var(--primary); border-color: transparent; }
+
+    /* Group Order Card */
+    .order-group {
+      background: var(--card);
+      border-radius: 12px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+    .order-group-header {
+      background: #f8fafc;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .order-group-id { font-weight: 700; color: var(--primary); }
+    .btn-add-to-order {
+      background: #dbeafe;
+      color: var(--primary);
+      border: none;
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .order-item { padding: 14px; border-bottom: 1px solid var(--border); }
+    .order-item:last-child { border-bottom: none; }
+
+    .card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+      border: 1px solid var(--border);
+    }
+    .card-top { display: flex; gap: 12px; align-items: flex-start; }
+    .thumb { width: 68px; height: 68px; border-radius: 8px; object-fit: cover; background: #e2e8f0; flex-shrink: 0; cursor: pointer; border: 1px solid var(--border); }
+    .thumb-placeholder { width: 68px; height: 68px; border-radius: 8px; background: #f8fafc; border: 1px dashed #cbd5e1; display: flex; align-items: center; justify-content: center; color: #94a3b8; font-size: 0.7rem; text-align: center; flex-shrink: 0; }
+    .item-info { flex: 1; min-width: 0; }
+    .item-title { font-size: 0.98rem; font-weight: 700; margin-bottom: 4px; word-wrap: break-word; }
+
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 99px; font-size: 0.74rem; font-weight: 600; }
+    .badge-musiman { background: #ffedd5; color: #c2410c; }
+    .badge-lancar { background: #dcfce7; color: #15803d; }
+    .badge-pelan { background: #f1f5f9; color: #475569; }
+    .badge-qty { background: #dbeafe; color: #1e40af; }
+
+    .catatan-box { background: #f8fafc; border-left: 3px solid #cbd5e1; padding: 6px 10px; font-size: 0.84rem; color: #334155; border-radius: 4px; margin: 8px 0; }
+
+    .card-controls { margin-top: 8px; display: grid; grid-template-columns: 1fr 1fr auto; gap: 6px; align-items: end; }
+    .control-label { font-size: 0.7rem; color: var(--muted); font-weight: 600; margin-bottom: 3px; display: block; }
+    .action-icons { display: flex; gap: 5px; }
+    .btn-edit-icon { background: #eff6ff; border: 1px solid #bfdbfe; color: var(--primary); padding: 10px 9px; border-radius: 8px; cursor: pointer; font-size: 0.85rem; }
+    .btn-del-icon { background: #fef2f2; border: 1px solid #fecaca; color: var(--danger); padding: 10px 9px; border-radius: 8px; cursor: pointer; font-size: 0.85rem; }
+
+    /* Banner Sisip Order Lama */
+    .append-banner {
+      background: #eff6ff;
+      border: 1.5px solid var(--primary);
+      color: #1e40af;
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+    }
+
+    /* Form & Keranjang */
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 0.84rem; font-weight: 600; margin-bottom: 5px; color: #334155; }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .laku-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .laku-btn { padding: 9px 4px; border: 2px solid var(--border); border-radius: 8px; background: #fff; font-size: 0.8rem; font-weight: 600; cursor: pointer; text-align: center; }
+    .laku-btn.selected[data-val="Musiman"] { border-color: #ea580c; background: #fff7ed; color: #c2410c; }
+    .laku-btn.selected[data-val="Lancar"] { border-color: #16a34a; background: #f0fdf4; color: #15803d; }
+    .laku-btn.selected[data-val="Pelan"] { border-color: #64748b; background: #f8fafc; color: #334155; }
+
+    .photo-btn-group { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+    .btn-cam { padding: 10px 8px; border-radius: 8px; border: 1.5px solid var(--primary); background: #eff6ff; color: var(--primary); font-weight: 700; font-size: 0.86rem; cursor: pointer; }
+    .btn-gal { padding: 10px 8px; border-radius: 8px; border: 1.5px solid #cbd5e1; background: #f8fafc; color: #334155; font-weight: 600; font-size: 0.86rem; cursor: pointer; }
+    .photo-preview-wrap { text-align: center; }
+    .photo-preview { max-width: 100%; max-height: 180px; border-radius: 8px; margin-top: 6px; display: none; border: 1px solid var(--border); }
+
+    .btn-add-cart { width: 100%; padding: 11px; background: #eff6ff; color: var(--primary); border: 2px dashed var(--primary); border-radius: 10px; font-size: 0.95rem; font-weight: 700; cursor: pointer; }
+    .btn-submit { width: 100%; padding: 12px; background: var(--primary); color: #fff; border: none; border-radius: 10px; font-size: 0.98rem; font-weight: 700; cursor: pointer; margin-top: 8px; }
+    .btn-submit:disabled { background: #94a3b8; cursor: not-allowed; }
+
+    .cart-item { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px dashed var(--border); }
+    .cart-thumb { width: 44px; height: 44px; border-radius: 6px; object-fit: cover; border: 1px solid var(--border); }
+
+    /* WA Section */
+    .wa-card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+    .wa-list { list-style: none; margin-bottom: 12px; font-size: 0.9rem; }
+    .wa-list li { padding: 6px 0; border-bottom: 1px dashed #e2e8f0; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .wa-mini-thumb { width: 32px; height: 32px; border-radius: 4px; object-fit: cover; border: 1px solid var(--border); flex-shrink: 0; }
+    .wa-item-left { display: flex; align-items: center; gap: 8px; }
+    .wa-actions { display: grid; grid-template-columns: 1fr; gap: 8px; }
+    .wa-actions-sub { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .btn-wa-img { background: #16a34a; color: #fff; border: none; padding: 11px; border-radius: 8px; font-weight: 700; font-size: 0.92rem; cursor: pointer; width: 100%; }
+    .btn-wa-img:disabled { background: #94a3b8; }
+    .btn-wa { background: #f0fdf4; color: #15803d; border: 1px solid #86efac; padding: 9px; border-radius: 8px; font-weight: 600; font-size: 0.85rem; text-align: center; text-decoration: none; display: block; }
+    .btn-mark { background: #eff6ff; color: var(--primary); border: 1px solid #bfdbfe; padding: 9px; border-radius: 8px; font-weight: 600; font-size: 0.85rem; cursor: pointer; }
+
+    /* Kelola List */
+    .manage-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px dashed var(--border); }
+    .manage-row:last-child { border-bottom: none; }
+
+    /* Modals */
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 150; align-items: center; justify-content: center; padding: 16px; }
+    .modal img { max-width: 100%; max-height: 85vh; border-radius: 8px; }
+    .modal-card { background: #fff; border-radius: 14px; padding: 18px; width: 100%; max-width: 420px; }
+    .modal-card h3 { margin-bottom: 12px; font-size: 1.05rem; }
+
+    .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #1e293b; color: #fff; padding: 10px 18px; border-radius: 99px; font-size: 0.85rem; z-index: 400; display: none; box-shadow: 0 4px 12px rgba(0,0,0,0.2); text-align: center; }
+    .empty-state { text-align: center; padding: 40px 20px; color: var(--muted); }
+    .owner-only { display: none; }
+  </style>
+</head>
+<body>
+
+  <!-- LAYAR LOGIN PIN -->
+  <div id="loginScreen">
+    <div class="login-box">
+      <h2>🔐 Login Aplikasi Order</h2>
+      <p>Masukkan PIN akun Anda untuk melanjutkan</p>
+      <input type="password" inputmode="numeric" id="loginPin" class="pin-input" placeholder="••••" onkeydown="if(event.key==='Enter') doLogin()">
+      <button class="btn-submit" id="btnLogin" onclick="doLogin()">Masuk</button>
+    </div>
+  </div>
+
+  <header>
+    <div>
+      <h1>Ceklis Order Barang</h1>
+      <span id="userLabel" class="user-pill"></span>
+    </div>
+    <div class="header-btns">
+      <button class="btn-hdr" onclick="loadData()">↻</button>
+      <button class="btn-hdr" onclick="doLogout()">Keluar</button>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" id="nav-list" onclick="switchTab('list', this)">📋 Ceklis</button>
+    <button class="tab-btn" id="nav-add" onclick="switchTab('add', this)">➕ Tambah</button>
+    <button class="tab-btn owner-only" id="nav-wa" onclick="switchTab('wa', this)">💬 WA</button>
+    <button class="tab-btn owner-only" id="nav-manage" onclick="switchTab('manage', this)">⚙️ Kelola</button>
+  </nav>
+
+  <main class="container">
+    <!-- TAB 1: DAFTAR CEKLIS -->
+    <section id="tab-list" class="tab-content active">
+      <div class="filter-bar">
+        <select id="filterStatus" onchange="renderOrders()">
+          <option value="Perlu Order">Status: Perlu Order</option>
+          <option value="Sudah Dipesan">Status: Sudah Dipesan</option>
+          <option value="Sudah Datang">Status: Sudah Datang</option>
+          <option value="ALL">Semua Status</option>
+        </select>
+        <select id="filterSupplier" onchange="renderOrders()">
+          <option value="ALL">Semua Supplier</option>
+          <option value="EMPTY">Belum Pilih Supplier</option>
+        </select>
+      </div>
+      <div id="orderList">
+        <div class="empty-state">Memuat data...</div>
+      </div>
+    </section>
+
+    <!-- TAB 2: FORM TAMBAH ORDER -->
+    <section id="tab-add" class="tab-content">
+      <div id="appendBanner" class="append-banner">
+        <span>📌 Menambah barang ke: <strong id="appendOrderIdText"></strong></span>
+        <button type="button" class="btn-del-icon" style="padding:4px 8px;" onclick="batalSisipOrder()">Batal</button>
+      </div>
+
+      <div class="card">
+        <div class="form-group" style="margin-bottom:0">
+          <label>Supplier Default (Opsional)</label>
+          <select id="inSupplier">
+            <option value="">-- Belum ditentukan --</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="form-group">
+          <label>Foto Barang (Kamera Langsung / Galeri)</label>
+          <div class="photo-btn-group">
+            <button type="button" class="btn-cam" onclick="document.getElementById('inKamera').click()">📷 Kamera Langsung</button>
+            <button type="button" class="btn-gal" onclick="document.getElementById('inGaleri').click()">🖼️ Pilih Galeri</button>
+          </div>
+          <input type="file" id="inKamera" accept="image/*" capture="environment" style="display:none" onchange="handlePhoto(event)">
+          <input type="file" id="inGaleri" accept="image/*" style="display:none" onchange="handlePhoto(event)">
+          <div class="photo-preview-wrap">
+            <img id="photoPreview" class="photo-preview" alt="Preview">
+            <div id="photoSizeInfo" style="font-size:0.75rem; color:#64748b; margin-top:4px;"></div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Nama Barang (Boleh kosong jika sudah ada foto)</label>
+          <input type="text" id="inNama" list="barangSuggestions" placeholder="Ketik nama barang..." oninput="autoFillSatuan()">
+          <datalist id="barangSuggestions"></datalist>
+        </div>
+
+        <div class="row-2">
+          <div class="form-group">
+            <label>Jumlah (Qty) *</label>
+            <input type="number" id="inQty" min="1" value="1">
+          </div>
+          <div class="form-group">
+            <label>Satuan</label>
+            <input type="text" id="inSatuan" placeholder="Pcs / Lusin / Dus" value="Pcs">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Feedback Tingkat Laku</label>
+          <div class="laku-options">
+            <button type="button" class="laku-btn" data-val="Musiman" onclick="pilihLaku(this)">🔥 Musiman</button>
+            <button type="button" class="laku-btn selected" data-val="Lancar" onclick="pilihLaku(this)">✅ Lancar</button>
+            <button type="button" class="laku-btn" data-val="Pelan" onclick="pilihLaku(this)">🐢 Pelan</button>
+          </div>
+          <input type="hidden" id="inLaku" value="Lancar">
+        </div>
+
+        <div class="form-group">
+          <label>Catatan (Opsional)</label>
+          <textarea id="inCatatan" rows="2" placeholder="Misal: Cepat habis, cari warna biru..."></textarea>
+        </div>
+
+        <button type="button" class="btn-add-cart" onclick="tambahKeKeranjang()">➕ Masukkan ke Daftar Order Ini</button>
+      </div>
+
+      <div class="card" id="cartCard" style="display:none;">
+        <div style="font-weight:700; margin-bottom:8px; display:flex; justify-content:space-between;">
+          <span>🛒 Barang siap disimpan:</span>
+          <span id="cartCount" class="badge badge-qty">0 item</span>
+        </div>
+        <div id="cartList"></div>
+        <button type="button" id="btnSubmitBatch" class="btn-submit" onclick="simpanSemuaOrder()">💾 Simpan Semua</button>
+      </div>
+    </section>
+
+    <!-- TAB 3: KIRIM WA (OWNER ONLY) -->
+    <section id="tab-wa" class="tab-content">
+      <p style="font-size:0.85rem; color:var(--muted); margin-bottom:12px;">
+        Klik <strong>🖼️ Kirim Gambar Order</strong> agar supplier langsung melihat daftar + foto kecil tanpa perlu buka Google Drive.
+      </p>
+      <div id="waContainer"></div>
+    </section>
+
+    <!-- TAB 4: KELOLA SUPPLIER & KARYAWAN (OWNER ONLY) -->
+    <section id="tab-manage" class="tab-content">
+      <!-- Kelola Supplier -->
+      <div class="card">
+        <h3 style="margin-bottom:10px;">🏪 Kelola Supplier</h3>
+        <div class="row-2" style="margin-bottom:8px;">
+          <input type="text" id="newSupNama" placeholder="Nama Supplier">
+          <input type="tel" id="newSupWa" placeholder="No WA (628xxx)">
+        </div>
+        <button class="btn-submit" style="margin-top:0; padding:10px;" onclick="tambahSupplier()">➕ Tambah Supplier</button>
+        <div id="manageSupList" style="margin-top:12px;"></div>
+      </div>
+
+      <!-- Kelola Karyawan -->
+      <div class="card">
+        <h3 style="margin-bottom:10px;">👥 Kelola Karyawan & Hak Akses</h3>
+        <div class="form-group">
+          <input type="text" id="newKarNama" placeholder="Nama Karyawan / Owner">
+        </div>
+        <div class="row-2" style="margin-bottom:8px;">
+          <input type="text" inputmode="numeric" id="newKarPin" placeholder="PIN Login (mis: 5566)">
+          <select id="newKarRole">
+            <option value="Karyawan">Akses: Karyawan</option>
+            <option value="Owner">Akses: Owner (Penuh)</option>
+          </select>
+        </div>
+        <button class="btn-submit" style="margin-top:0; padding:10px;" onclick="tambahKaryawan()">➕ Tambah Akun</button>
+        <div id="manageKarList" style="margin-top:12px;"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL EDIT BARANG -->
+  <div id="editModal" class="modal">
+    <div class="modal-card">
+      <h3>✏️ Edit Barang Order</h3>
+      <input type="hidden" id="editId">
+      <input type="hidden" id="editRow">
+      <div class="form-group">
+        <label>Nama Barang</label>
+        <input type="text" id="editNama">
+      </div>
+      <div class="row-2">
+        <div class="form-group">
+          <label>Jumlah (Qty)</label>
+          <input type="number" id="editQty" min="1">
+        </div>
+        <div class="form-group">
+          <label>Satuan</label>
+          <input type="text" id="editSatuan">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Tingkat Laku</label>
+        <select id="editLaku">
+          <option value="Musiman">🔥 Musiman / Laris</option>
+          <option value="Lancar">✅ Lancar</option>
+          <option value="Pelan">🐢 Pelan</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Catatan</label>
+        <textarea id="editCatatan" rows="2"></textarea>
+      </div>
+      <div class="row-2">
+        <button type="button" class="btn-gal" onclick="tutupEditModal()">Batal</button>
+        <button type="button" class="btn-submit" style="margin-top:0;" id="btnSaveEdit" onclick="simpanEditBarang()">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL ZOOM FOTO -->
+  <div id="photoModal" class="modal" onclick="this.style.display='none'">
+    <img id="modalImg" src="" alt="Foto Barang">
+  </div>
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const API_URL = 'https://script.google.com/macros/s/AKfycbz2wOhVp0nbuXti04oxIxlLFD0J_GUl25qz89UEGtaklbqlme-Zrh8o79J3lufYdcVO/exec';
+
+    let currentUser = null;
+    let state = { suppliers: [], masterBarang: [], orders: [], karyawan: [] };
+    let cart = [];
+    let targetOrderId = '';
+    let compressedPhotoBase64 = '';
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const saved = localStorage.getItem('ceklis_session');
+      if (saved) {
+        currentUser = JSON.parse(saved);
+        applyAuthUI();
+        loadData();
+      }
+    });
+
+    // AUTH / HAK AKSES
+    async function doLogin() {
+      const pin = document.getElementById('loginPin').value.trim();
+      if (!pin) return showToast('Masukkan PIN terlebih dahulu.');
+      const btn = document.getElementById('btnLogin');
+      btn.disabled = true;
+      btn.textContent = 'Memeriksa...';
+
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'login', pin })
+        });
+        const data = await res.json();
+        if (data.status === 'success') {
+          currentUser = data.user;
+          localStorage.setItem('ceklis_session', JSON.stringify(currentUser));
+          document.getElementById('loginPin').value = '';
+          applyAuthUI();
+          loadData();
+        } else {
+          showToast(data.message || 'PIN salah.');
+        }
+      } catch (err) {
+        showToast('Gagal terhubung ke server.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Masuk';
+      }
+    }
+
+    function doLogout() {
+      if (!confirm('Keluar dari akun ini?')) return;
+      localStorage.removeItem('ceklis_session');
+      currentUser = null;
+      document.getElementById('loginScreen').style.display = 'flex';
+    }
+
+    function applyAuthUI() {
+      document.getElementById('loginScreen').style.display = 'none';
+      document.getElementById('userLabel').textContent = `👤 ${currentUser.Nama} (${currentUser.Role})`;
+      const isOwner = currentUser.Role === 'Owner';
+      document.querySelectorAll('.owner-only').forEach(el => {
+        el.style.display = isOwner ? 'block' : 'none';
+      });
+    }
+
+    function switchTab(tabName, btn) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+      document.getElementById('tab-' + tabName).classList.add('active');
+      if (btn) btn.classList.add('active');
+      if (tabName === 'wa') renderWAGroups();
+      if (tabName === 'manage') renderManageLists();
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      setTimeout(() => { t.style.display = 'none'; }, 3000);
+    }
+
+    async function loadData() {
+      showToast('Menyinkronkan data...');
+      try {
+        const res = await fetch(API_URL);
+        const data = await res.json();
+        if (data.status === 'success') {
+          state.suppliers = data.suppliers || [];
+          state.masterBarang = data.masterBarang || [];
+          state.orders = data.orders || [];
+          state.karyawan = data.karyawan || [];
+          populateDropdowns();
+          renderOrders();
+          renderWAGroups();
+          renderManageLists();
+          showToast('Data terbaru dimuat');
+        }
+      } catch (err) {
+        showToast('Gagal memuat data.');
+      }
+    }
+
+    function populateDropdowns() {
+      document.getElementById('barangSuggestions').innerHTML =
+        state.masterBarang.map(b => `<option value="${escapeHtml(b.Nama_Barang)}">`).join('');
+
+      const filterSup = document.getElementById('filterSupplier');
+      const currentFilter = filterSup.value;
+      filterSup.innerHTML = `
+        <option value="ALL">Semua Supplier</option>
+        <option value="EMPTY">Belum Pilih Supplier</option>
+        ${state.suppliers.map(s => `<option value="${escapeHtml(s.Nama_Supplier)}">${escapeHtml(s.Nama_Supplier)}</option>`).join('')}
+      `;
+      filterSup.value = currentFilter || 'ALL';
+
+      const inSup = document.getElementById('inSupplier');
+      const currentInSup = inSup.value;
+      inSup.innerHTML = `<option value="">-- Belum ditentukan --</option>` +
+        state.suppliers.map(s => `<option value="${escapeHtml(s.Nama_Supplier)}">${escapeHtml(s.Nama_Supplier)}</option>`).join('');
+      inSup.value = currentInSup || '';
+    }
+
+    function autoFillSatuan() {
+      const val = document.getElementById('inNama').value.trim().toLowerCase();
+      const found = state.masterBarang.find(b => String(b.Nama_Barang).toLowerCase() === val);
+      if (found && found.Satuan) document.getElementById('inSatuan').value = found.Satuan;
+    }
+
+    // RENDER CEKLIS PER ID ORDER
+    function renderOrders() {
+      const statusFilter = document.getElementById('filterStatus').value;
+      const supFilter = document.getElementById('filterSupplier').value;
+      const container = document.getElementById('orderList');
+      const isOwner = currentUser && currentUser.Role === 'Owner';
+
+      const filtered = state.orders.filter(o => {
+        const matchStatus = (statusFilter === 'ALL') || (o.Status === statusFilter);
+        let matchSup = true;
+        if (supFilter === 'EMPTY') matchSup = !o.Supplier;
+        else if (supFilter !== 'ALL') matchSup = o.Supplier === supFilter;
+        return matchStatus && matchSup;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = '<div class="empty-state">Belum ada barang di kategori ini.</div>';
+        return;
+      }
+
+      const grouped = {};
+      const orderIds = [];
+      filtered.forEach(o => {
+        if (!grouped[o.ID]) { grouped[o.ID] = []; orderIds.push(o.ID); }
+        grouped[o.ID].push(o);
+      });
+
+      container.innerHTML = orderIds.map(orderId => {
+        const items = grouped[orderId];
+        const first = items[0];
+
+        const itemsHtml = items.map(o => {
+          const badgeClass = o.Tingkat_Laku === 'Musiman' ? 'badge-musiman' :
+                             o.Tingkat_Laku === 'Pelan' ? 'badge-pelan' : 'badge-lancar';
+          const lakuLabel = o.Tingkat_Laku === 'Musiman' ? '🔥 Musiman' :
+                            o.Tingkat_Laku === 'Pelan' ? '🐢 Pelan' : '✅ Lancar';
+
+          const fotoHtml = o.Link_Foto
+            ? `<img src="${escapeHtml(o.Link_Foto)}" class="thumb" onclick="openPhoto('${escapeHtml(o.Link_Foto)}')" loading="lazy">`
+            : `<div class="thumb-placeholder">Tanpa<br>Foto</div>`;
+
+          const supOptions = `<option value="">-- Pilih Supplier --</option>` +
+            state.suppliers.map(s =>
+              `<option value="${escapeHtml(s.Nama_Supplier)}" ${o.Supplier === s.Nama_Supplier ? 'selected' : ''}>${escapeHtml(s.Nama_Supplier)}</option>`
+            ).join('');
+
+          return `
+            <div class="order-item">
+              <div class="card-top">
+                ${fotoHtml}
+                <div class="item-info">
+                  <div class="item-title">${escapeHtml(o.Nama_Barang)}</div>
+                  <div class="badges">
+                    <span class="badge badge-qty">${escapeHtml(o.Qty)} ${escapeHtml(o.Satuan || 'Pcs')}</span>
+                    <span class="badge ${badgeClass}">${lakuLabel}</span>
+                  </div>
+                </div>
+              </div>
+              ${o.Catatan ? `<div class="catatan-box">💬 ${escapeHtml(o.Catatan)}</div>` : ''}
+              <div class="card-controls">
+                <div>
+                  <span class="control-label">Supplier</span>
+                  <select ${isOwner ? '' : 'disabled'} onchange="updateOrder('${o.ID}', ${o._row}, { supplier: this.value })">${supOptions}</select>
+                </div>
+                <div>
+                  <span class="control-label">Status</span>
+                  <select onchange="updateOrder('${o.ID}', ${o._row}, { status: this.value })">
+                    <option value="Perlu Order" ${o.Status === 'Perlu Order' ? 'selected' : ''}>🟠 Perlu Order</option>
+                    <option value="Sudah Dipesan" ${o.Status === 'Sudah Dipesan' ? 'selected' : ''}>🔵 Sudah Dipesan</option>
+                    <option value="Sudah Datang" ${o.Status === 'Sudah Datang' ? 'selected' : ''}>🟢 Sudah Datang</option>
+                  </select>
+                </div>
+                <div class="action-icons">
+                  <button class="btn-edit-icon" title="Edit barang" onclick="bukaEditModal('${o.ID}', ${o._row})">✏️</button>
+                  ${isOwner ? `<button class="btn-del-icon" title="Hapus barang" onclick="deleteOrder('${o.ID}', ${o._row}, '${escapeJs(o.Nama_Barang)}')">🗑</button>` : ''}
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="order-group">
+            <div class="order-group-header">
+              <div>
+                <span class="order-group-id">📦 ${escapeHtml(orderId)}</span> (${items.length} item)<br>
+                <span>📅 ${escapeHtml(first.Tanggal)} • 👤 ${escapeHtml(first.Input_Oleh || '-')}</span>
+              </div>
+              <button class="btn-add-to-order" onclick="mulaiSisipOrder('${escapeJs(orderId)}')">➕ Tambah Barang</button>
+            </div>
+            ${itemsHtml}
+          </div>
+        `;
+      }).join('');
+    }
+
+    // SISIP BARANG KE ORDER LAMA
+    function mulaiSisipOrder(orderId) {
+      targetOrderId = orderId;
+      document.getElementById('appendOrderIdText').textContent = orderId;
+      document.getElementById('appendBanner').style.display = 'flex';
+      switchTab('add', document.getElementById('nav-add'));
+      renderCart();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function batalSisipOrder() {
+      targetOrderId = '';
+      document.getElementById('appendBanner').style.display = 'none';
+      renderCart();
+    }
+
+    // MODAL EDIT BARANG
+    function bukaEditModal(id, row) {
+      const item = state.orders.find(o => o.ID === id && o._row === row);
+      if (!item) return;
+      document.getElementById('editId').value = id;
+      document.getElementById('editRow').value = row;
+      document.getElementById('editNama').value = item.Nama_Barang || '';
+      document.getElementById('editQty').value = item.Qty || 1;
+      document.getElementById('editSatuan').value = item.Satuan || 'Pcs';
+      document.getElementById('editLaku').value = item.Tingkat_Laku || 'Lancar';
+      document.getElementById('editCatatan').value = item.Catatan || '';
+      document.getElementById('editModal').style.display = 'flex';
+    }
+
+    function tutupEditModal() {
+      document.getElementById('editModal').style.display = 'none';
+    }
+
+    async function simpanEditBarang() {
+      const btn = document.getElementById('btnSaveEdit');
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan...';
+      const id = document.getElementById('editId').value;
+      const row = Number(document.getElementById('editRow').value);
+      const fields = {
+        namaBarang: document.getElementById('editNama').value.trim(),
+        qty: document.getElementById('editQty').value,
+        satuan: document.getElementById('editSatuan').value.trim() || 'Pcs',
+        tingkatLaku: document.getElementById('editLaku').value,
+        catatan: document.getElementById('editCatatan').value.trim()
+      };
+
+      await updateOrder(id, row, fields);
+      btn.disabled = false;
+      btn.textContent = 'Simpan';
+      tutupEditModal();
+      await loadData();
+    }
+
+    async function updateOrder(id, row, fields) {
+      showToast('Menyimpan...');
+      const idx = state.orders.findIndex(o => o.ID === id && o._row === row);
+      if (idx !== -1) Object.assign(state.orders[idx], fields);
+      try {
+        await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'update_order', id, row, ...fields })
+        });
+        renderOrders();
+        showToast('Tersimpan!');
+      } catch (err) {
+        showToast('Gagal menyimpan.');
+      }
+    }
+
+    async function deleteOrder(id, row, nama) {
+      if (!confirm(`Hapus "${nama}" dari order ini?`)) return;
+      showToast('Menghapus...');
+      try {
+        await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'delete_order', id, row })
+        });
+        await loadData();
+        showToast('Barang dihapus.');
+      } catch (err) {
+        showToast('Gagal menghapus.');
+      }
+    }
+
+    // KERANJANG MULTI-BARANG
+    function pilihLaku(btn) {
+      document.querySelectorAll('.laku-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      document.getElementById('inLaku').value = btn.dataset.val;
+    }
+
+    function handlePhoto(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(event) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const MAX_WIDTH = 800;
+          let width = img.width, height = img.height;
+          if (width > MAX_WIDTH) { height = Math.round((height * MAX_WIDTH) / width); width = MAX_WIDTH; }
+          canvas.width = width; canvas.height = height;
+          canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+          compressedPhotoBase64 = canvas.toDataURL('image/jpeg', 0.7);
+          const sizeKB = Math.round((compressedPhotoBase64.length * 3) / 4 / 1024);
+
+          const preview = document.getElementById('photoPreview');
+          preview.src = compressedPhotoBase64;
+          preview.style.display = 'inline-block';
+          document.getElementById('photoSizeInfo').textContent = `Foto siap (~${sizeKB} KB)`;
+        };
+        img.src = event.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function tambahKeKeranjang() {
+      const nama = document.getElementById('inNama').value.trim();
+      if (!nama && !compressedPhotoBase64) return alert('Isi Nama Barang atau ambil Foto Barang terlebih dahulu.');
+
+      cart.push({
+        namaBarang: nama || 'Barang (Lihat Foto)',
+        qty: document.getElementById('inQty').value || 1,
+        satuan: document.getElementById('inSatuan').value.trim() || 'Pcs',
+        tingkatLaku: document.getElementById('inLaku').value,
+        catatan: document.getElementById('inCatatan').value.trim(),
+        supplier: document.getElementById('inSupplier').value,
+        fotoBase64: compressedPhotoBase64
+      });
+
+      document.getElementById('inNama').value = '';
+      document.getElementById('inQty').value = '1';
+      document.getElementById('inSatuan').value = 'Pcs';
+      document.getElementById('inCatatan').value = '';
+      document.getElementById('inKamera').value = '';
+      document.getElementById('inGaleri').value = '';
+      document.getElementById('photoPreview').style.display = 'none';
+      document.getElementById('photoSizeInfo').textContent = '';
+      compressedPhotoBase64 = '';
+      pilihLaku(document.querySelector('.laku-btn[data-val="Lancar"]'));
+
+      renderCart();
+      showToast('Masuk daftar!');
+    }
+
+    function hapusDariKeranjang(idx) { cart.splice(idx, 1); renderCart(); }
+
+    function renderCart() {
+      const card = document.getElementById('cartCard');
+      if (cart.length === 0) { card.style.display = 'none'; return; }
+      card.style.display = 'block';
+      document.getElementById('cartCount').textContent = `${cart.length} item`;
+      document.getElementById('btnSubmitBatch').textContent = targetOrderId
+        ? `💾 Tambahkan ${cart.length} Barang ke ${targetOrderId}`
+        : `💾 Simpan ${cart.length} Barang ke 1 ID Order Baru`;
+
+      document.getElementById('cartList').innerHTML = cart.map((item, idx) => `
+        <div class="cart-item">
+          ${item.fotoBase64 ? `<img src="${item.fotoBase64}" class="cart-thumb">` : `<div class="cart-thumb" style="display:flex;align-items:center;justify-content:center;font-size:0.65rem;color:#94a3b8;background:#f8fafc;">No Foto</div>`}
+          <div style="flex:1; min-width:0;">
+            <div style="font-weight:700; font-size:0.9rem;">${escapeHtml(item.namaBarang)}</div>
+            <div style="font-size:0.78rem; color:#64748b;">${escapeHtml(item.qty)} ${escapeHtml(item.satuan)} • ${escapeHtml(item.tingkatLaku)}</div>
+          </div>
+          <button type="button" class="btn-del-icon" onclick="hapusDariKeranjang(${idx})">✕</button>
+        </div>
+      `).join('');
+    }
+
+    async function simpanSemuaOrder() {
+      if (cart.length === 0) return;
+      const btn = document.getElementById('btnSubmitBatch');
+      btn.disabled = true;
+      btn.textContent = `Mengirim ${cart.length} barang...`;
+
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'add_order_batch',
+            existingOrderId: targetOrderId,
+            inputOleh: currentUser ? currentUser.Nama : 'Karyawan',
+            supplier: document.getElementById('inSupplier').value,
+            items: cart
+          })
+        });
+        const result = await res.json();
+        if (result.status === 'success') {
+          showToast(`${result.count} barang tersimpan!`);
+          cart = [];
+          batalSisipOrder();
+          await loadData();
+          switchTab('list', document.getElementById('nav-list'));
+        } else {
+          showToast('Error: ' + (result.message || 'Gagal simpan'));
+        }
+      } catch (err) {
+        showToast('Gagal mengirim data.');
+      } finally {
+        btn.disabled = false;
+        renderCart();
+      }
+    }
+
+    // KELOLA SUPPLIER & KARYAWAN (OWNER)
+    function renderManageLists() {
+      const supEl = document.getElementById('manageSupList');
+      supEl.innerHTML = state.suppliers.length === 0
+        ? '<p style="font-size:0.85rem;color:#64748b;">Belum ada supplier.</p>'
+        : state.suppliers.map(s => `
+          <div class="manage-row">
+            <div>
+              <strong>${escapeHtml(s.Nama_Supplier)}</strong><br>
+              <span style="font-size:0.8rem;color:#64748b;">WA: ${escapeHtml(s.No_WA || '-')}</span>
+            </div>
+            <button class="btn-del-icon" onclick="hapusSupplier(${s._row}, '${escapeJs(s.Nama_Supplier)}')">🗑</button>
+          </div>
+        `).join('');
+
+      const karEl = document.getElementById('manageKarList');
+      karEl.innerHTML = state.karyawan.length === 0
+        ? '<p style="font-size:0.85rem;color:#64748b;">Belum ada akun (masih memakai PIN bawaan 1234).</p>'
+        : state.karyawan.map(k => `
+          <div class="manage-row">
+            <div>
+              <strong>${escapeHtml(k.Nama)}</strong> <span class="badge badge-qty">${escapeHtml(k.Role)}</span><br>
+              <span style="font-size:0.8rem;color:#64748b;">PIN: ${escapeHtml(k.PIN)}</span>
+            </div>
+            <button class="btn-del-icon" onclick="hapusKaryawan(${k._row}, '${escapeJs(k.Nama)}')">🗑</button>
+          </div>
+        `).join('');
+    }
+
+    async function tambahSupplier() {
+      const nama = document.getElementById('newSupNama').value.trim();
+      const noWa = document.getElementById('newSupWa').value.trim();
+      if (!nama) return showToast('Nama supplier wajib diisi.');
+      showToast('Menambahkan supplier...');
+      await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'add_supplier', nama, noWa })
+      });
+      document.getElementById('newSupNama').value = '';
+      document.getElementById('newSupWa').value = '';
+      await loadData();
+    }
+
+    async function hapusSupplier(row, nama) {
+      if (!confirm(`Hapus supplier "${nama}"?`)) return;
+      await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'delete_supplier', row })
+      });
+      await loadData();
+    }
+
+    async function tambahKaryawan() {
+      const nama = document.getElementById('newKarNama').value.trim();
+      const pin = document.getElementById('newKarPin').value.trim();
+      const role = document.getElementById('newKarRole').value;
+      if (!nama || !pin) return showToast('Nama dan PIN wajib diisi.');
+      showToast('Menambahkan akun...');
+      await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'add_karyawan', nama, pin, role })
+      });
+      document.getElementById('newKarNama').value = '';
+      document.getElementById('newKarPin').value = '';
+      await loadData();
+    }
+
+    async function hapusKaryawan(row, nama) {
+      if (!confirm(`Hapus akun "${nama}"?`)) return;
+      await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'delete_karyawan', row })
+      });
+      await loadData();
+    }
+
+    // KIRIM WA (GAMBAR NOTA / TEKS)
+    function renderWAGroups() {
+      const container = document.getElementById('waContainer');
+      const pending = state.orders.filter(o => o.Status === 'Perlu Order' && o.Supplier);
+      if (pending.length === 0) {
+        container.innerHTML = '<div class="empty-state">Belum ada barang berstatus <strong>Perlu Order</strong> yang sudah dipilih supplier-nya.</div>';
+        return;
+      }
+
+      const groups = {};
+      pending.forEach(o => { if (!groups[o.Supplier]) groups[o.Supplier] = []; groups[o.Supplier].push(o); });
+
+      container.innerHTML = Object.keys(groups).map(supName => {
+        const items = groups[supName];
+        const supObj = state.suppliers.find(s => s.Nama_Supplier === supName);
+        let noWA = supObj && supObj.No_WA ? String(supObj.No_WA).replace(/\D/g, '') : '';
+        if (noWA.startsWith('0')) noWA = '62' + noWA.slice(1);
+        else if (noWA.startsWith('8')) noWA = '62' + noWA;
+
+        let pesan = `Halo *${supName.trim()}*, saya mau order barang berikut:\n\n`;
+        items.forEach((item, idx) => {
+          pesan += `${idx + 1}. *${item.Nama_Barang}* — ${item.Qty} ${item.Satuan || 'Pcs'}`;
+          if (item.Catatan) pesan += `\n   Catatan: ${item.Catatan}`;
+          pesan += `\n`;
+        });
+        pesan += `\nMohon infonya untuk ketersediaan stok. Terima kasih.`;
+
+        const waUrl = noWA ? `https://wa.me/${noWA}?text=${encodeURIComponent(pesan)}` : `https://wa.me/?text=${encodeURIComponent(pesan)}`;
+        const itemTargets = items.map(i => ({ id: i.ID, row: i._row }));
+
+        return `
+          <div class="card">
+            <div class="wa-card-header">
+              <strong>🏪 ${escapeHtml(supName)}</strong>
+              <span class="badge badge-qty">${items.length} item</span>
+            </div>
+            <ul class="wa-list">
+              ${items.map(i => `
+                <li>
+                  <div class="wa-item-left">
+                    ${i.Link_Foto ? `<img src="${escapeHtml(i.Link_Foto)}" class="wa-mini-thumb">` : ''}
+                    <span>${escapeHtml(i.Nama_Barang)}</span>
+                  </div>
+                  <strong>${escapeHtml(i.Qty)} ${escapeHtml(i.Satuan || 'Pcs')}</strong>
+                </li>
+              `).join('')}
+            </ul>
+            <div class="wa-actions">
+              <button class="btn-wa-img" onclick="kirimGambarOrder('${escapeJs(supName)}', this)">🖼️ Kirim Gambar Order ke WA</button>
+              <div class="wa-actions-sub">
+                <a href="${waUrl}" target="_blank" class="btn-wa">💬 Teks WA Saja</a>
+                <button class="btn-mark" onclick='markGroupOrdered(${JSON.stringify(itemTargets)})'>✔ Tandai Dipesan</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function kirimGambarOrder(supName, btn) {
+      const items = state.orders.filter(o => o.Status === 'Perlu Order' && o.Supplier === supName);
+      if (items.length === 0) return;
+      btn.disabled = true; btn.textContent = '⏳ Menyiapkan gambar order...';
+
+      try {
+        const fotoUrls = items.map(i => i.Link_Foto).filter(Boolean);
+        let photosMap = {};
+        if (fotoUrls.length > 0) {
+          const res = await fetch(API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'get_photos_base64', urls: fotoUrls })
+          });
+          const data = await res.json();
+          if (data.status === 'success') photosMap = data.photos || {};
+        }
+
+        const loadedImgs = {};
+        await Promise.all(Object.keys(photosMap).map(url => new Promise(resolve => {
+          if (!photosMap[url]) return resolve();
+          const img = new Image();
+          img.onload = () => { loadedImgs[url] = img; resolve(); };
+          img.onerror = () => resolve();
+          img.src = photosMap[url];
+        })));
+
+        const width = 760, headerH = 95, rowH = 116, footerH = 45;
+        const height = headerH + (items.length * rowH) + footerH;
+        const canvas = document.createElement('canvas');
+        canvas.width = width; canvas.height = height;
+        const ctx = canvas.getContext('2d');
+
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, width, height);
+        ctx.fillStyle = '#2563eb'; ctx.fillRect(0, 0, width, headerH);
+        ctx.fillStyle = '#ffffff'; ctx.font = 'bold 28px sans-serif';
+        ctx.fillText('ORDER BARANG: ' + supName.trim().toUpperCase(), 24, 44);
+        ctx.font = '18px sans-serif'; ctx.fillStyle = '#dbeafe';
+        const tgl = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+        ctx.fillText(`Tanggal: ${tgl}  •  Total: ${items.length} item`, 24, 74);
+
+        items.forEach((item, idx) => {
+          const y = headerH + (idx * rowH);
+          if (idx % 2 === 1) { ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, y, width, rowH); }
+          ctx.strokeStyle = '#e2e8f0'; ctx.beginPath(); ctx.moveTo(0, y + rowH); ctx.lineTo(width, y + rowH); ctx.stroke();
+
+          const imgX = 20, imgY = y + 13, imgS = 90;
+          if (item.Link_Foto && loadedImgs[item.Link_Foto]) {
+            const im = loadedImgs[item.Link_Foto];
+            const scale = Math.max(imgS / im.width, imgS / im.height);
+            const sw = imgS / scale, sh = imgS / scale;
+            ctx.drawImage(im, (im.width - sw) / 2, (im.height - sh) / 2, sw, sh, imgX, imgY, imgS, imgS);
+          } else {
+            ctx.fillStyle = '#e2e8f0'; ctx.fillRect(imgX, imgY, imgS, imgS);
+            ctx.fillStyle = '#64748b'; ctx.font = '14px sans-serif'; ctx.fillText('No Foto', imgX + 18, imgY + 50);
+          }
+
+          ctx.fillStyle = '#0f172a'; ctx.font = 'bold 22px sans-serif';
+          const namaPendek = item.Nama_Barang.length > 34 ? item.Nama_Barang.slice(0, 34) + '...' : item.Nama_Barang;
+          ctx.fillText(`${idx + 1}. ${namaPendek}`, 128, y + 42);
+
+          ctx.fillStyle = '#1d4ed8'; ctx.font = 'bold 21px sans-serif';
+          ctx.fillText(`Jumlah: ${item.Qty} ${item.Satuan || 'Pcs'}`, 128, y + 74);
+
+          if (item.Catatan) {
+            ctx.fillStyle = '#475569'; ctx.font = 'italic 16px sans-serif';
+            const catPendek = item.Catatan.length > 48 ? item.Catatan.slice(0, 48) + '...' : item.Catatan;
+            ctx.fillText(`Catatan: ${catPendek}`, 128, y + 100);
+          }
+        });
+
+        ctx.fillStyle = '#64748b'; ctx.font = '15px sans-serif';
+        ctx.fillText('Mohon konfirmasi ketersediaan stok. Terima kasih.', 24, height - 16);
+
+        const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.9));
+        const fileName = `Order_${supName.trim().replace(/[^a-zA-Z0-9]/g, '_')}.jpg`;
+        const file = new File([blob], fileName, { type: 'image/jpeg' });
+
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title: 'Order Barang ' + supName, text: `Halo ${supName.trim()}, berikut daftar orderan barangnya:` });
+        } else {
+          const link = document.createElement('a'); link.download = fileName; link.href = URL.createObjectURL(blob); link.click();
+          showToast('Gambar order tersimpan! Silakan kirim ke WA.');
+        }
+      } catch (err) {
+        showToast('Gagal membuat gambar order.');
+      } finally {
+        btn.disabled = false; btn.textContent = '🖼️ Kirim Gambar Order ke WA';
+      }
+    }
+
+    async function markGroupOrdered(targets) {
+      if (!confirm(`Tandai ${targets.length} barang ini sebagai "Sudah Dipesan"?`)) return;
+      showToast('Memperbarui status...');
+      for (const t of targets) {
+        await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'update_order', id: t.id, row: t.row, status: 'Sudah Dipesan' })
+        });
+      }
+      await loadData();
+      renderWAGroups();
+      showToast('Semua barang ditandai Sudah Dipesan!');
+    }
+
+    function openPhoto(url) { document.getElementById('modalImg').src = url; document.getElementById('photoModal').style.display = 'flex'; }
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+    }
+    function escapeJs(str) { return String(str || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'"); }
+  </script>
+</body>
+</html>
